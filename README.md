@@ -22,6 +22,12 @@
 </p>
 
 <p align="center">
+  <a href="https://easyappointments.org/services/managed-hosting/">
+    <img alt="Deploy with Managed Hosting and Support" src="https://img.shields.io/badge/%F0%9F%9A%80%20Deploy-Managed%20Hosting%20%2B%20Support-0a7cff?style=for-the-badge&labelColor=1f2937">
+  </a>
+</p>
+
+<p align="center">
   <a href="#why-easyappointments">Why Easy!Appointments</a> •
   <a href="#features">Features</a> •
   <a href="#quick-start">Quick Start</a> •
