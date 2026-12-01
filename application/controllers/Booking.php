@@ -446,6 +446,14 @@ class Booking extends EA_Controller
                 $customer['phone_number'] = '';
             }
 
+            // Serialize bookings from the availability check to the insert, so that two concurrent requests cannot
+            // both see the same slot as free. ponytail: global lock, per-provider locks if booking throughput matters.
+            $lock = $this->db->query('SELECT GET_LOCK(?, 10) AS acquired', ['ea_booking'])->row_array();
+
+            if (empty($lock['acquired'])) {
+                throw new RuntimeException(lang('requested_hour_is_unavailable'));
+            }
+
             // Check appointment availability before registering it to the database.
             $appointment['id_users_provider'] = $this->check_datetime_availability($appointment);
 
@@ -575,6 +583,9 @@ class Booking extends EA_Controller
             $this->appointments_model->only($appointment, $this->allowed_appointment_fields);
 
             $appointment_id = $this->appointments_model->save($appointment);
+
+            $this->db->query('SELECT RELEASE_LOCK(?)', ['ea_booking']);
+
             $appointment = $this->appointments_model->find($appointment_id);
 
             $company_color = setting('company_color');
@@ -610,6 +621,9 @@ class Booking extends EA_Controller
             json_response($response);
         } catch (Throwable $e) {
             json_exception($e);
+        } finally {
+            // Releasing a lock that is not held is a no-op.
+            $this->db->query('SELECT RELEASE_LOCK(?)', ['ea_booking']);
         }
     }
 
