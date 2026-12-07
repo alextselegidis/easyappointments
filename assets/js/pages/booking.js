@@ -306,6 +306,12 @@ App.Pages.Booking = (function () {
             });
         }
 
+        // Keep the "remember me" checkbox visible when the second column has no controls left.
+
+        if (!$secondCol.find('.form-control').length) {
+            $secondCol.children().appendTo($firstCol);
+        }
+
         // Hide columns that do not have any controls displayed.
 
         const $fieldCols = $(document).find('#wizard-frame-3 .field-col');
