@@ -379,6 +379,8 @@ class Calendar extends EA_Controller
                 $is_new_customer = empty($customer['id']);
 
                 $customer['id'] = $this->customers_model->save($customer);
+
+                $this->webhooks_client->trigger(WEBHOOK_CUSTOMER_SAVE, $this->customers_model->find($customer['id']));
             }
 
             // Save appointment changes to the database.

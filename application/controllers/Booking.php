@@ -564,11 +564,10 @@ class Booking extends EA_Controller
             // The booking page is not authenticated, so the stored profile of an existing customer is only updated
             // from the manage link of one of their own appointments, otherwise anyone who knows the e-mail address
             // could rewrite it.
-            if ($existing_customer_id && $existing_customer_id !== $managed_customer_id) {
-                $customer_id = $existing_customer_id;
-            } else {
-                $customer_id = $this->customers_model->save($customer);
-            }
+            $is_customer_saved = !$existing_customer_id || $existing_customer_id === $managed_customer_id;
+
+            $customer_id = $is_customer_saved ? $this->customers_model->save($customer) : $existing_customer_id;
+
             $customer = $this->customers_model->find($customer_id);
 
             $appointment['id_users_customer'] = $customer_id;
@@ -610,6 +609,11 @@ class Booking extends EA_Controller
                 $settings,
                 $manage_mode,
             );
+
+            // Fired after the booking lock is released, so that a slow webhook does not hold up other bookings.
+            if ($is_customer_saved) {
+                $this->webhooks_client->trigger(WEBHOOK_CUSTOMER_SAVE, $customer);
+            }
 
             $this->webhooks_client->trigger(WEBHOOK_APPOINTMENT_SAVE, $appointment);
 

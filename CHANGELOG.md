@@ -31,6 +31,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - The "Remember my information" checkbox of the booking page is no longer hidden when only the first column of customer fields is displayed (#2002)
 - The booking page now preselects the time zone of the visitor when the browser reports it by an older name, such as Asia/Calcutta in Chrome, instead of falling back to UTC (#2008)
 - CalDAV sync can now be enabled for SOGo calendars, such as the ones of Mailcow, which were rejected with "The provided URL is not a CalDAV calendar" (#2004)
+- The "customer_save" webhook now also fires when a customer is created or updated through the booking page or the calendar, not only through the customers page (#2003)
 
 ## [1.6.1] - 2026-10-12
 
