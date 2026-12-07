@@ -27,6 +27,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - The Swedish booking and administration pages now translate the current password fields and distinguish breaks, schedule exceptions and booking limits (#2005)
 - Two customers booking the same time slot at the same moment can no longer both get it, which previously double-booked the provider
 - The appointment confirmation and cancellation emails now include the city and zip code of the customer, next to their address (#1880)
+- Related records that the REST API includes through the "with" parameter, such as the customer of an appointment, now use the same field names and value types as when they are requested directly, instead of the raw database columns (#1921)
 
 ## [1.6.1] - 2026-10-12
 
