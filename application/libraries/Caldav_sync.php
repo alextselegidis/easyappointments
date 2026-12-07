@@ -783,10 +783,13 @@ class Caldav_sync
 
         $body = (string) $response->getBody();
 
-        // Match the CalDAV namespace URI instead of a prefix, as servers are free to pick any.
+        // Match the CalDAV namespace instead of a prefix, as servers are free to pick any or declare it inline (SOGo).
+        $document = new DOMDocument();
+
         $is_calendar =
-            preg_match('/<([a-zA-Z0-9_.-]+:)?calendar\s*\/?>/', $body) &&
-            str_contains($body, 'urn:ietf:params:xml:ns:caldav');
+            $body !== '' &&
+            @$document->loadXML($body, LIBXML_NONET) &&
+            $document->getElementsByTagNameNS('urn:ietf:params:xml:ns:caldav', 'calendar')->length > 0;
 
         if (!$is_calendar) {
             throw new InvalidArgumentException(

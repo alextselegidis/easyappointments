@@ -271,6 +271,37 @@ class CaldavSyncTest extends TestCase
         $this->assertTrue(true); // No exception thrown.
     }
 
+    public function testCalendarWithInlineNamespaceIsAccepted()
+    {
+        // SOGo declares the CalDAV namespace on the calendar element itself.
+        $this->assert_calendar_collection('<?xml version="1.0"?>
+            <D:multistatus xmlns:D="DAV:"><D:response><D:href>/SOGo/dav/user/Calendar/personal/</D:href>
+                <D:propstat><D:prop><D:resourcetype><D:collection/><calendar xmlns="urn:ietf:params:xml:ns:caldav"/>
+                    <vevent-collection xmlns="http://groupdav.org/"/></D:resourcetype></D:prop>
+                <D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>
+            </D:multistatus>');
+
+        $this->assertTrue(true); // No exception thrown.
+    }
+
+    public function testCalendarOfAnotherNamespaceIsRejected()
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->assert_calendar_collection('<?xml version="1.0"?>
+            <d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav" xmlns:x="http://example.org/">
+                <d:response><d:propstat><d:prop><d:resourcetype><d:collection/><x:calendar/></d:resourcetype>
+                </d:prop></d:propstat></d:response>
+            </d:multistatus>');
+    }
+
+    public function testInvalidXmlIsRejected()
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->assert_calendar_collection('<html><body>Login</body>');
+    }
+
     private function caldav_client(MockHandler $handler): Client
     {
         return new Client([
