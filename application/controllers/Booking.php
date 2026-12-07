@@ -454,6 +454,8 @@ class Booking extends EA_Controller
                 throw new RuntimeException(lang('requested_hour_is_unavailable'));
             }
 
+            $is_any_provider = $appointment['id_users_provider'] === ANY_PROVIDER;
+
             // Check appointment availability before registering it to the database.
             $appointment['id_users_provider'] = $this->check_datetime_availability($appointment);
 
@@ -462,6 +464,16 @@ class Booking extends EA_Controller
             }
 
             $provider = $this->providers_model->find($appointment['id_users_provider']);
+
+            // The "any provider" hours are sent in UTC, as the providers may be in different time zones, while the
+            // appointments are stored in the time zone of their provider.
+            if ($is_any_provider) {
+                $appointment['start_datetime'] = (new DateTime($appointment['start_datetime'], new DateTimeZone('UTC')))
+                    ->setTimezone(new DateTimeZone($provider['timezone']))
+                    ->format('Y-m-d H:i:s');
+
+                $appointment['end_datetime'] = $this->appointments_model->calculate_end_datetime($appointment);
+            }
 
             $service = $this->services_model->find($appointment['id_services']);
 
@@ -707,14 +719,10 @@ class Booking extends EA_Controller
 
         $date = $appointment_start->format('Y-m-d');
 
-        $hour = $appointment_start->format('H:i');
-
         $this->check_bookable($appointment['id_services'], $appointment['id_users_provider']);
 
         if ($appointment['id_users_provider'] === ANY_PROVIDER) {
-            $appointment['id_users_provider'] = $this->search_any_provider($appointment['id_services'], $date, $hour);
-
-            return $appointment['id_users_provider'];
+            return $this->search_any_provider($appointment['id_services'], $appointment['start_datetime']);
         }
 
         $service = $this->services_model->find($appointment['id_services']);
@@ -780,14 +788,13 @@ class Booking extends EA_Controller
      * This method will return the database ID of the provider with the most available periods.
      *
      * @param int $service_id Service ID
-     * @param string $date Selected date (Y-m-d).
-     * @param string|null $hour Selected hour (H:i).
+     * @param string $start_datetime Selected start (Y-m-d H:i:s) in UTC.
      *
-     * @return int|null Returns the ID of the provider that can provide the service at the selected date.
+     * @return int|null Returns the ID of the provider that can provide the service at the selected start.
      *
      * @throws Exception
      */
-    protected function search_any_provider(int $service_id, string $date, ?string $hour = null): ?int
+    protected function search_any_provider(int $service_id, string $start_datetime): ?int
     {
         $available_providers = $this->providers_model->get_available_providers(true);
 
@@ -800,12 +807,20 @@ class Booking extends EA_Controller
         foreach ($available_providers as $provider) {
             foreach ($provider['services'] as $provider_service_id) {
                 if ($provider_service_id == $service_id) {
-                    // Check if the provider is available for the requested date.
-                    $available_hours = $this->availability->get_available_hours($date, $service, $provider);
+                    // Check if the provider is available at the requested start, in their own time zone.
+                    $start = (new DateTime($start_datetime, new DateTimeZone('UTC')))->setTimezone(
+                        new DateTimeZone($provider['timezone']),
+                    );
+
+                    $available_hours = $this->availability->get_available_hours(
+                        $start->format('Y-m-d'),
+                        $service,
+                        $provider,
+                    );
 
                     if (
                         count($available_hours) > $max_hours_count &&
-                        (empty($hour) || in_array($hour, $available_hours))
+                        in_array($start->format('H:i'), $available_hours, true)
                     ) {
                         $provider_id = $provider['id'];
 
@@ -885,7 +900,15 @@ class Booking extends EA_Controller
                         $exclude_appointment_id,
                     );
 
-                    $available_hours = array_merge($available_hours, $provider_available_hours);
+                    // Each provider's hours are in their own time zone, so convert them to UTC to keep them apart.
+                    foreach ($provider_available_hours as $provider_available_hour) {
+                        $available_hours[] = (new DateTime(
+                            $selected_date . ' ' . $provider_available_hour,
+                            new DateTimeZone($provider['timezone']),
+                        ))
+                            ->setTimezone(new DateTimeZone('UTC'))
+                            ->format('Y-m-d H:i');
+                    }
                 }
 
                 $available_hours = array_unique(array_values($available_hours));

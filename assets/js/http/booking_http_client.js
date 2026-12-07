@@ -82,20 +82,15 @@ App.Http.Booking = (function () {
             // The response contains the available hours for the selected provider and service. Fill the available
             // hours div with response data.
             if (response.length > 0) {
-                let providerId = $selectProvider.val();
+                const providerId = $selectProvider.val();
+                const isAnyProvider = providerId === 'any-provider';
 
-                if (providerId === 'any-provider') {
-                    for (const availableProvider of vars('available_providers')) {
-                        if (availableProvider.services.indexOf(Number(serviceId)) !== -1) {
-                            providerId = availableProvider.id; // Use first available provider.
-                            break;
-                        }
-                    }
-                }
-
-                const provider = vars('available_providers').find(
-                    (availableProvider) => Number(providerId) === Number(availableProvider.id),
-                );
+                // The "any provider" hours are UTC date times, as the providers may be in different time zones.
+                const provider = isAnyProvider
+                    ? {timezone: 'UTC'}
+                    : vars('available_providers').find(
+                          (availableProvider) => Number(providerId) === Number(availableProvider.id),
+                      );
 
                 if (!provider) {
                     throw new Error('Could not find provider.');
@@ -107,7 +102,7 @@ App.Http.Booking = (function () {
 
                 response.forEach((availableHour) => {
                     const availableHourMoment = moment
-                        .tz(selectedDate + ' ' + availableHour + ':00', providerTimezone)
+                        .tz(isAnyProvider ? availableHour : selectedDate + ' ' + availableHour, providerTimezone)
                         .tz(selectedTimezone);
 
                     if (availableHourMoment.format('YYYY-MM-DD') !== selectedDate) {

@@ -876,11 +876,7 @@ App.Pages.Booking = (function () {
         };
 
         data.appointment = {
-            start_datetime:
-                moment(App.Utils.UI.getDateTimePickerValue($selectDate)).format('YYYY-MM-DD') +
-                ' ' +
-                moment($('.selected-hour').data('value'), 'HH:mm').format('HH:mm') +
-                ':00',
+            start_datetime: getSelectedStartDatetime().format('YYYY-MM-DD HH:mm:ss'),
             end_datetime: calculateEndDatetime(),
             notes: $notes.val(),
             is_unavailability: false,
@@ -900,6 +896,26 @@ App.Pages.Booking = (function () {
     }
 
     /**
+     * Get the start of the selected hour, as the server expects it.
+     *
+     * The hours of a provider are in their time zone and belong to the selected date, while the "any provider" hours
+     * are full UTC date times, as the providers may be in different time zones.
+     *
+     * @return {moment.Moment}
+     */
+    function getSelectedStartDatetime() {
+        const selectedHour = $('.selected-hour').data('value');
+
+        if ($selectProvider.val() === 'any-provider') {
+            return moment(selectedHour, 'YYYY-MM-DD HH:mm');
+        }
+
+        const selectedDate = moment(App.Utils.UI.getDateTimePickerValue($selectDate)).format('YYYY-MM-DD');
+
+        return moment(selectedDate + ' ' + selectedHour, 'YYYY-MM-DD HH:mm');
+    }
+
+    /**
      * This method calculates the end datetime of the current appointment.
      *
      * End datetime is depending on the service and start datetime fields.
@@ -915,11 +931,7 @@ App.Pages.Booking = (function () {
         );
 
         // Add the duration to the start datetime.
-        const selectedDate = moment(App.Utils.UI.getDateTimePickerValue($selectDate)).format('YYYY-MM-DD');
-
-        const selectedHour = $('.selected-hour').data('value'); // HH:mm
-
-        const startMoment = moment(selectedDate + ' ' + selectedHour);
+        const startMoment = getSelectedStartDatetime();
 
         let endMoment;
 
