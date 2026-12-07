@@ -29,6 +29,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - The appointment confirmation and cancellation emails now include the city and zip code of the customer, next to their address (#1880)
 - Related records that the REST API includes through the "with" parameter, such as the customer of an appointment, now use the same field names and value types as when they are requested directly, instead of the raw database columns (#1921)
 - The "Remember my information" checkbox of the booking page is no longer hidden when only the first column of customer fields is displayed (#2002)
+- The booking page now preselects the time zone of the visitor when the browser reports it by an older name, such as Asia/Calcutta in Chrome, instead of falling back to UTC (#2008)
 
 ## [1.6.1] - 2026-10-12
 

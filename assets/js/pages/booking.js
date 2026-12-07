@@ -169,8 +169,22 @@ App.Pages.Booking = (function () {
         App.Utils.UI.setDateTimePickerValue($selectDate, new Date());
 
         const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const isTimezoneSupported = $selectTimezone.find(`option[value="${browserTimezone}"]`).length > 0;
-        $selectTimezone.val(isTimezoneSupported ? browserTimezone : 'UTC');
+        let $timezoneOption = $selectTimezone.find(`option[value="${browserTimezone}"]`);
+
+        if (!$timezoneOption.length) {
+            // Browsers may report a deprecated alias (e.g. Asia/Calcutta), so find the option that resolves to it.
+            $timezoneOption = $selectTimezone.find('option').filter((index, option) => {
+                try {
+                    const resolved = new Intl.DateTimeFormat('en', {timeZone: option.value}).resolvedOptions();
+
+                    return resolved.timeZone === browserTimezone;
+                } catch {
+                    return false; // Not a time zone this browser knows.
+                }
+            });
+        }
+
+        $selectTimezone.val($timezoneOption.length ? $timezoneOption.first().val() : 'UTC');
 
         // Bind the event handlers (might not be necessary every time we use this class).
         addEventListeners();
