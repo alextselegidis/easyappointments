@@ -26,6 +26,7 @@ developers to maintain and readjust their custom modifications on the main proje
 - Changing a password now logs the user out on every other browser and device, so a stolen session no longer stays valid after the password is changed; everyone has to log in once more after the update
 - The Swedish booking and administration pages now translate the current password fields and distinguish breaks, schedule exceptions and booking limits (#2005)
 - Two customers booking the same time slot at the same moment can no longer both get it, which previously double-booked the provider
+- The appointment confirmation and cancellation emails now include the city and zip code of the customer, next to their address (#1880)
 
 ## [1.6.1] - 2026-10-12
 
