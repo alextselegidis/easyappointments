@@ -111,12 +111,20 @@ class Secretaries_api_v1 extends EA_Controller
 
             $fields = $this->api->request_fields();
 
+            $with = $this->api->request_with();
+
             $secretary = $this->secretaries_model->find($id);
 
             $this->secretaries_model->api_encode($secretary);
 
             if (!empty($fields)) {
                 $this->secretaries_model->only($secretary, $fields);
+            }
+
+            if (!empty($with)) {
+                $this->secretaries_model->load($secretary, $with);
+
+                $this->api_encode_related($secretary, $with);
             }
 
             json_response($secretary);
