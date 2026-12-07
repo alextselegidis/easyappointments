@@ -214,7 +214,9 @@ class Calendar extends EA_Controller
 
         $appointment_status_options = setting('appointment_status_options');
 
-        $customers = $this->customers_model->get(null, 50, null, 'update_datetime DESC');
+        $customers = can('view', PRIV_CUSTOMERS)
+            ? $this->customers_model->get(null, 50, null, 'update_datetime DESC')
+            : [];
 
         if (setting('limit_customer_access') && $role_slug !== DB_SLUG_ADMIN) {
             // Only include the customers that the provider (or the secretary's providers) had past bookings with
@@ -747,6 +749,26 @@ class Calendar extends EA_Controller
     }
 
     /**
+     * Get the customer record of an appointment, limited to what the current user may view.
+     *
+     * Users without the customers view permission only get the name needed to render the calendar.
+     *
+     * @param int $customer_id Customer ID.
+     *
+     * @return array
+     */
+    private function get_appointment_customer(int $customer_id): array
+    {
+        $customer = $this->customers_model->find($customer_id);
+
+        $fields = can('view', PRIV_CUSTOMERS) ? $this->allowed_customer_fields : ['id', 'first_name', 'last_name'];
+
+        $this->customers_model->only($customer, $fields);
+
+        return $customer;
+    }
+
+    /**
      * Get Calendar Events
      *
      * This method will return all the calendar events within a specified period.
@@ -785,7 +807,7 @@ class Calendar extends EA_Controller
                     $this->providers_model->find($appointment['id_users_provider']),
                 );
                 $appointment['service'] = $this->services_model->find($appointment['id_services']);
-                $appointment['customer'] = $this->customers_model->find($appointment['id_users_customer']);
+                $appointment['customer'] = $this->get_appointment_customer((int) $appointment['id_users_customer']);
             }
 
             unset($appointment);
@@ -944,7 +966,7 @@ class Calendar extends EA_Controller
                     $this->providers_model->find($appointment['id_users_provider']),
                 );
                 $appointment['service'] = $this->services_model->find($appointment['id_services']);
-                $appointment['customer'] = $this->customers_model->find($appointment['id_users_customer']);
+                $appointment['customer'] = $this->get_appointment_customer((int) $appointment['id_users_customer']);
             }
 
             unset($appointment);
