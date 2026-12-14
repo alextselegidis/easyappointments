@@ -471,9 +471,10 @@ class Booking extends EA_Controller
                 $appointment['start_datetime'] = (new DateTime($appointment['start_datetime'], new DateTimeZone('UTC')))
                     ->setTimezone(new DateTimeZone($provider['timezone']))
                     ->format('Y-m-d H:i:s');
-
-                $appointment['end_datetime'] = $this->appointments_model->calculate_end_datetime($appointment);
             }
+
+            // Computed before the customer overlap check below, which must not rely on a client supplied value.
+            $appointment['end_datetime'] = $this->appointments_model->calculate_end_datetime($appointment);
 
             $service = $this->services_model->find($appointment['id_services']);
 
@@ -589,7 +590,6 @@ class Booking extends EA_Controller
             $appointment_status_options_json = setting('appointment_status_options', '[]');
             $appointment_status_options = json_decode($appointment_status_options_json, true) ?? [];
             $appointment['status'] = $appointment_status_options[0] ?? null;
-            $appointment['end_datetime'] = $this->appointments_model->calculate_end_datetime($appointment);
 
             $this->appointments_model->only($appointment, $this->allowed_appointment_fields);
 
@@ -629,9 +629,24 @@ class Booking extends EA_Controller
 
             $this->webhooks_client->trigger(WEBHOOK_APPOINTMENT_SAVE, $appointment);
 
+            $confirmation_key = $appointment['hash'];
+
+            // The hash opens the manage page, which shows the stored customer profile and issues a token that can
+            // delete it. A requester who only typed the e-mail of an existing customer has not proven they own that
+            // profile, so they get a one-time key for the confirmation page instead; the hash is e-mailed to the
+            // customer as usual.
+            if (!$is_customer_saved) {
+                $confirmation_key = bin2hex(random_bytes(16));
+
+                $this->session->set_userdata('booking_confirmation', [
+                    'key' => $confirmation_key,
+                    'appointment_id' => $appointment['id'],
+                ]);
+            }
+
             $response = [
                 'appointment_id' => $appointment['id'],
-                'appointment_hash' => $appointment['hash'],
+                'appointment_hash' => $confirmation_key,
             ];
 
             json_response($response);
