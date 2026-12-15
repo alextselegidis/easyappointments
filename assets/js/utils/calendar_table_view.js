@@ -1151,8 +1151,8 @@ App.Utils.CalendarTableView = (function () {
 
                 const cellDate = moment(currentDate)
                     .set({
-                        hour: parseInt($td.text().split(':')[0]),
-                        minute: parseInt($td.text().split(':')[1]),
+                        hour: Number.parseInt($td.text().split(':')[0], 10),
+                        minute: Number.parseInt($td.text().split(':')[1], 10),
                     })
                     .toDate();
 
@@ -1212,7 +1212,7 @@ App.Utils.CalendarTableView = (function () {
                 const startDate = selectedDates[0];
 
                 const endDate = moment(startDate)
-                    .add(parseInt($selectFilterItem.val()) - 1, 'days')
+                    .add(Number.parseInt($selectFilterItem.val(), 10) - 1, 'days')
                     .toDate();
 
                 createView(startDate, endDate);
@@ -1234,7 +1234,10 @@ App.Utils.CalendarTableView = (function () {
 
                     const startDateMoment = moment(firstColumnDate);
 
-                    const endDateMoment = moment(firstColumnDate).add(parseInt($selectFilterItem.val()) - 1, 'day');
+                    const endDateMoment = moment(firstColumnDate).add(
+                        Number.parseInt($selectFilterItem.val(), 10) - 1,
+                        'day',
+                    );
 
                     createView(startDateMoment.toDate(), endDateMoment.toDate());
                 },
@@ -1273,7 +1276,9 @@ App.Utils.CalendarTableView = (function () {
 
                     const startDateMoment = moment(firstColumnDate);
 
-                    const endDateMoment = moment(firstColumnDate).add({days: parseInt($selectFilterItem.val()) - 1});
+                    const endDateMoment = moment(firstColumnDate).add({
+                        days: Number.parseInt($selectFilterItem.val(), 10) - 1,
+                    });
 
                     createView(startDateMoment.toDate(), endDateMoment.toDate());
                 },

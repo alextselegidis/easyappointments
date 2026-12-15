@@ -101,7 +101,7 @@
     <div id="sync-alert" class="alert alert-danger alert-dismissible mb-3" role="alert" hidden>
         <h6 class="alert-heading">
             <i class="fas fa-triangle-exclamation me-2"></i>
-            <span id="sync-alert-title"></span>
+            <span id="sync-alert-title"><?= lang('error') ?></span>
         </h6>
         <p id="sync-alert-hint" class="mb-1"></p>
         <small id="sync-alert-details" class="d-block text-muted"></small>

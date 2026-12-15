@@ -505,7 +505,7 @@ App.Pages.Booking = (function () {
             }
 
             // Display the next step tab (uses jquery animation effect).
-            const nextTabIndex = parseInt($target.attr('data-step_index')) + 1;
+            const nextTabIndex = Number.parseInt($target.attr('data-step_index'), 10) + 1;
 
             // Update step indicator immediately
             $('.active-step').removeClass('active-step');
@@ -532,7 +532,7 @@ App.Pages.Booking = (function () {
          * book wizard.
          */
         $('.button-back').on('click', (event) => {
-            const prevTabIndex = parseInt($(event.currentTarget).attr('data-step_index')) - 1;
+            const prevTabIndex = Number.parseInt($(event.currentTarget).attr('data-step_index'), 10) - 1;
 
             // Update step indicator immediately
             $('.active-step').removeClass('active-step');
@@ -909,7 +909,7 @@ App.Pages.Booking = (function () {
         let endMoment;
 
         if (service.duration && startMoment) {
-            endMoment = startMoment.clone().add({'minutes': parseInt(service.duration)});
+            endMoment = startMoment.clone().add({'minutes': Number.parseInt(service.duration, 10)});
         } else {
             endMoment = moment();
         }

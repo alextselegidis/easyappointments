@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase as PHPUnitTestCase;
 /**
  * Parent test case sharing common test functionality.
  */
-class TestCase extends PHPUnitTestCase
+abstract class TestCase extends PHPUnitTestCase
 {
     // Base test case for unit tests
 }

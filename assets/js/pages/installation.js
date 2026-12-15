@@ -109,7 +109,7 @@ App.Pages.Installation = (function () {
 
             $fields.filter('input[maxlength]').each((index, field) => {
                 const $field = $(field);
-                const maxLength = parseInt($field.attr('maxlength'), 10);
+                const maxLength = Number.parseInt($field.attr('maxlength'), 10);
 
                 if (maxLength > 0 && $field.val().length > maxLength) {
                     $field.addClass('is-invalid');

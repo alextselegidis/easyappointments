@@ -1021,7 +1021,7 @@ App.Utils.CalendarDefaultView = (function () {
         const viewEnd = fullCalendar.view.currentEnd;
 
         while (calendarDate.toDate() < viewEnd) {
-            const weekdayNumber = parseInt(calendarDate.format('d'));
+            const weekdayNumber = Number.parseInt(calendarDate.format('d'), 10);
             const weekdayName = App.Utils.Date.getWeekdayName(weekdayNumber);
             const weekdayDate = calendarDate.format('YYYY-MM-DD');
 

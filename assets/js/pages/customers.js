@@ -324,7 +324,7 @@ App.Pages.Customers = (function () {
         customer.appointments.forEach((appointment) => {
             if (
                 vars('role_slug') === App.Layouts.Backend.DB_SLUG_PROVIDER &&
-                parseInt(appointment.id_users_provider) !== vars('user_id')
+                Number.parseInt(appointment.id_users_provider, 10) !== vars('user_id')
             ) {
                 return;
             }

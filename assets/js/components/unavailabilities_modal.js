@@ -142,7 +142,7 @@ App.Components.UnavailabilitiesModal = (function () {
             // Set the default datetime values.
             const startMoment = moment();
 
-            const currentMin = parseInt(startMoment.format('mm'));
+            const currentMin = Number.parseInt(startMoment.format('mm'), 10);
 
             if (currentMin > 0 && currentMin < 15) {
                 startMoment.set({minutes: 15});
