@@ -723,49 +723,20 @@ App.Pages.Booking = (function () {
     }
 
     /**
-     * Every time this function is executed, it updates the confirmation page with the latest
-     * customer settings and input for the appointment booking.
+     * Render the appointment summary section in the confirmation step.
+     *
+     * @param {Object} service
+     * @param {String} serviceOptionText
+     * @param {String} providerOptionText
      */
-    function updateConfirmFrame() {
-        const serviceId = $selectService.val();
-        const providerId = $selectProvider.val();
-
-        $displayBookingSelection.text(`${lang('service')} │ ${lang('provider')}`); // Notice: "│" is a custom ASCII char
-
-        const serviceOptionText = serviceId ? $selectService.find('option:selected').text() : lang('service');
-        const providerOptionText = providerId ? $selectProvider.find('option:selected').text() : lang('provider');
-
-        if (serviceId || providerId) {
-            $displayBookingSelection.text(`${serviceOptionText} │ ${providerOptionText}`);
-        }
-
-        if (!$availableHours.find('.selected-hour').text()) {
-            return; // No time is selected, skip the rest of this function...
-        }
-
-        // Render the appointment details
-
-        const service = vars('available_services').find(
-            (availableService) => Number(availableService.id) === Number(serviceId),
-        );
-
-        if (!service) {
-            return; // Service was not found
-        }
-
+    function renderAppointmentDetails(service, serviceOptionText, providerOptionText) {
         const selectedDateObject = App.Utils.UI.getDateTimePickerValue($selectDate);
-        const selectedDateMoment = moment(selectedDateObject);
-        const selectedDate = selectedDateMoment.format('YYYY-MM-DD');
+        const selectedDate = moment(selectedDateObject).format('YYYY-MM-DD');
         const selectedTime = $availableHours.find('.selected-hour').text();
 
-        let formattedSelectedDate = '';
-
-        if (selectedDateObject) {
-            formattedSelectedDate =
-                App.Utils.Date.format(selectedDate, vars('date_format'), vars('time_format'), false) +
-                ' ' +
-                selectedTime;
-        }
+        const formattedSelectedDate = selectedDateObject
+            ? `${App.Utils.Date.format(selectedDate, vars('date_format'), vars('time_format'), false)} ${selectedTime}`
+            : '';
 
         const timezoneOptionText = $selectTimezone.find('option:selected').text();
 
@@ -795,9 +766,12 @@ App.Pages.Booking = (function () {
                 </div>
             </div>     
         `);
+    }
 
-        // Render the customer information
-
+    /**
+     * Render the customer contact summary section in the confirmation step.
+     */
+    function renderCustomerDetails() {
         const firstName = App.Utils.String.escapeHtml($firstName.val());
         const lastName = App.Utils.String.escapeHtml($lastName.val());
         const fullName = `${firstName} ${lastName}`.trim();
@@ -806,16 +780,7 @@ App.Pages.Booking = (function () {
         const address = App.Utils.String.escapeHtml($address.val());
         const city = App.Utils.String.escapeHtml($city.val());
         const zipCode = App.Utils.String.escapeHtml($zipCode.val());
-
-        const addressParts = [];
-
-        if (city) {
-            addressParts.push(city);
-        }
-
-        if (zipCode) {
-            addressParts.push(zipCode);
-        }
+        const addressParts = [city, zipCode].filter(Boolean);
 
         $('#customer-details').html(`
             <div>
@@ -839,41 +804,44 @@ App.Pages.Booking = (function () {
                 </div>
             </div>
         `);
+    }
 
-        // Update appointment form data for submission to server when the user confirms the appointment.
-
-        const data = {};
-
-        data.customer = {
-            last_name: $lastName.val(),
-            first_name: $firstName.val(),
-            email: $email.val(),
-            phone_number: $phoneNumber.val(),
-            address: $address.val(),
-            city: $city.val(),
-            zip_code: $zipCode.val(),
-            timezone: $selectTimezone.val(),
-            custom_field_1: $customField1.val(),
-            custom_field_2: $customField2.val(),
-            custom_field_3: $customField3.val(),
-            custom_field_4: $customField4.val(),
-            custom_field_5: $customField5.val(),
+    /**
+     * Build the appointment and customer payload submitted upon confirmation.
+     *
+     * @return {Object}
+     */
+    function buildSubmissionPayload() {
+        const data = {
+            customer: {
+                last_name: $lastName.val(),
+                first_name: $firstName.val(),
+                email: $email.val(),
+                phone_number: $phoneNumber.val(),
+                address: $address.val(),
+                city: $city.val(),
+                zip_code: $zipCode.val(),
+                timezone: $selectTimezone.val(),
+                custom_field_1: $customField1.val(),
+                custom_field_2: $customField2.val(),
+                custom_field_3: $customField3.val(),
+                custom_field_4: $customField4.val(),
+                custom_field_5: $customField5.val(),
+            },
+            appointment: {
+                start_datetime:
+                    moment(App.Utils.UI.getDateTimePickerValue($selectDate)).format('YYYY-MM-DD') +
+                    ' ' +
+                    moment($('.selected-hour').data('value'), 'HH:mm').format('HH:mm') +
+                    ':00',
+                end_datetime: calculateEndDatetime(),
+                notes: $notes.val(),
+                is_unavailability: false,
+                id_users_provider: $selectProvider.val(),
+                id_services: $selectService.val(),
+            },
+            manage_mode: Number(manageMode),
         };
-
-        data.appointment = {
-            start_datetime:
-                moment(App.Utils.UI.getDateTimePickerValue($selectDate)).format('YYYY-MM-DD') +
-                ' ' +
-                moment($('.selected-hour').data('value'), 'HH:mm').format('HH:mm') +
-                ':00',
-            end_datetime: calculateEndDatetime(),
-            notes: $notes.val(),
-            is_unavailability: false,
-            id_users_provider: $selectProvider.val(),
-            id_services: $selectService.val(),
-        };
-
-        data.manage_mode = Number(manageMode);
 
         if (manageMode) {
             data.appointment.id = vars('appointment_data').id;
@@ -881,7 +849,38 @@ App.Pages.Booking = (function () {
             data.customer.id = vars('customer_data').id;
         }
 
-        $('input[name="post_data"]').val(JSON.stringify(data));
+        return data;
+    }
+
+    /**
+     * Every time this function is executed, it updates the confirmation page with the latest
+     * customer settings and input for the appointment booking.
+     */
+    function updateConfirmFrame() {
+        const serviceId = $selectService.val();
+        const providerId = $selectProvider.val();
+
+        const serviceOptionText = serviceId ? $selectService.find('option:selected').text() : lang('service');
+        const providerOptionText = providerId ? $selectProvider.find('option:selected').text() : lang('provider');
+
+        $displayBookingSelection.text(`${serviceOptionText} │ ${providerOptionText}`);
+
+        if (!$availableHours.find('.selected-hour').text()) {
+            return; // No time is selected, skip the rest of this function...
+        }
+
+        const service = vars('available_services').find(
+            (availableService) => Number(availableService.id) === Number(serviceId),
+        );
+
+        if (!service) {
+            return; // Service was not found
+        }
+
+        renderAppointmentDetails(service, serviceOptionText, providerOptionText);
+        renderCustomerDetails();
+
+        $('input[name="post_data"]').val(JSON.stringify(buildSubmissionPayload()));
     }
 
     /**
@@ -1085,42 +1084,26 @@ App.Pages.Booking = (function () {
             const urlParams = new URLSearchParams(window.location.search);
 
             // Only populate fields that don't have GET params and are empty
-            if (!urlParams.has('first_name') && !$firstName.val()) {
-                $firstName.val(customerInfo.firstName || '');
-            }
-            if (!urlParams.has('last_name') && !$lastName.val()) {
-                $lastName.val(customerInfo.lastName || '');
-            }
-            if (!urlParams.has('email') && !$email.val()) {
-                $email.val(customerInfo.email || '');
-            }
-            if (!urlParams.has('phone_number') && !$phoneNumber.val()) {
-                $phoneNumber.val(customerInfo.phoneNumber || '');
-            }
-            if (!urlParams.has('address') && !$address.val()) {
-                $address.val(customerInfo.address || '');
-            }
-            if (!urlParams.has('city') && !$city.val()) {
-                $city.val(customerInfo.city || '');
-            }
-            if (!urlParams.has('zip_code') && !$zipCode.val()) {
-                $zipCode.val(customerInfo.zipCode || '');
-            }
-            if (!urlParams.has('custom_field_1') && !$customField1.val()) {
-                $customField1.val(customerInfo.customField1 || '');
-            }
-            if (!urlParams.has('custom_field_2') && !$customField2.val()) {
-                $customField2.val(customerInfo.customField2 || '');
-            }
-            if (!urlParams.has('custom_field_3') && !$customField3.val()) {
-                $customField3.val(customerInfo.customField3 || '');
-            }
-            if (!urlParams.has('custom_field_4') && !$customField4.val()) {
-                $customField4.val(customerInfo.customField4 || '');
-            }
-            if (!urlParams.has('custom_field_5') && !$customField5.val()) {
-                $customField5.val(customerInfo.customField5 || '');
-            }
+            const fieldMappings = [
+                ['first_name', $firstName, 'firstName'],
+                ['last_name', $lastName, 'lastName'],
+                ['email', $email, 'email'],
+                ['phone_number', $phoneNumber, 'phoneNumber'],
+                ['address', $address, 'address'],
+                ['city', $city, 'city'],
+                ['zip_code', $zipCode, 'zipCode'],
+                ['custom_field_1', $customField1, 'customField1'],
+                ['custom_field_2', $customField2, 'customField2'],
+                ['custom_field_3', $customField3, 'customField3'],
+                ['custom_field_4', $customField4, 'customField4'],
+                ['custom_field_5', $customField5, 'customField5'],
+            ];
+
+            fieldMappings.forEach(([paramName, $field, storageKey]) => {
+                if (!urlParams.has(paramName) && !$field.val()) {
+                    $field.val(customerInfo[storageKey] || '');
+                }
+            });
         } catch (e) {
             console.warn('Could not load customer info from localStorage:', e);
         }

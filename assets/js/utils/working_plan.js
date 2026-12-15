@@ -643,41 +643,56 @@ App.Utils.WorkingPlan = (function () {
             $('.working-plan input').removeClass('is-invalid');
 
             $('.working-plan input:checkbox').each((index, checkbox) => {
-                const id = $(checkbox).attr('id');
-
-                if ($(checkbox).prop('checked') === true) {
-                    const dayName = this.convertValueToDay(id);
-                    const $start = $('#' + id + '-start');
-                    const $end = $('#' + id + '-end');
-                    const startMoment = moment($start.val(), timeFormat);
-                    const endMoment = moment($end.val(), timeFormat);
-                    // Check if start time is before end time
-                    let error = null;
-
-                    if (!startMoment.isValid() || !endMoment.isValid()) {
-                        error = {
-                            type: 'invalid_time',
-                            day: dayName,
-                            message: `${dayName}: ${lang('invalid_time')}`,
-                        };
-                    } else if (startMoment.isSameOrAfter(endMoment)) {
-                        error = {
-                            type: 'start_after_end',
-                            day: dayName,
-                            message: `${dayName}: ${lang('start_date_before_end_error')}`,
-                        };
-                    }
-
-                    if (error) {
-                        validationResult.isValid = false;
-                        validationResult.errors.push(error);
-                        $start.addClass('is-invalid');
-                        $end.addClass('is-invalid');
-                    }
+                if (!$(checkbox).prop('checked')) {
+                    return;
                 }
+
+                const id = $(checkbox).attr('id');
+                const error = this.validateDayTimes(id, timeFormat);
+
+                if (!error) {
+                    return;
+                }
+
+                validationResult.isValid = false;
+                validationResult.errors.push(error);
+                $('#' + id + '-start').addClass('is-invalid');
+                $('#' + id + '-end').addClass('is-invalid');
             });
 
             return validationResult;
+        }
+
+        /**
+         * Validate start and end working times for a single day.
+         *
+         * @param {String} id Day identifier (e.g. "monday").
+         * @param {String} timeFormat Expected moment time format.
+         *
+         * @return {Object|null} Validation error object or null when valid.
+         */
+        validateDayTimes(id, timeFormat) {
+            const dayName = this.convertValueToDay(id);
+            const startMoment = moment($('#' + id + '-start').val(), timeFormat);
+            const endMoment = moment($('#' + id + '-end').val(), timeFormat);
+
+            if (!startMoment.isValid() || !endMoment.isValid()) {
+                return {
+                    type: 'invalid_time',
+                    day: dayName,
+                    message: `${dayName}: ${lang('invalid_time')}`,
+                };
+            }
+
+            if (startMoment.isSameOrAfter(endMoment)) {
+                return {
+                    type: 'start_after_end',
+                    day: dayName,
+                    message: `${dayName}: ${lang('start_date_before_end_error')}`,
+                };
+            }
+
+            return null;
         }
         /**
          * Check if a break is within the working hours of a day.
@@ -928,22 +943,9 @@ App.Utils.WorkingPlan = (function () {
          * @param {String} value Day value could be like "monday", "tuesday" etc.
          */
         convertValueToDay(value) {
-            switch (value) {
-                case 'sunday':
-                    return lang('sunday');
-                case 'monday':
-                    return lang('monday');
-                case 'tuesday':
-                    return lang('tuesday');
-                case 'wednesday':
-                    return lang('wednesday');
-                case 'thursday':
-                    return lang('thursday');
-                case 'friday':
-                    return lang('friday');
-                case 'saturday':
-                    return lang('saturday');
-            }
+            const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+            return weekdays.includes(value) ? lang(value) : undefined;
         }
 
         /**
@@ -955,23 +957,9 @@ App.Utils.WorkingPlan = (function () {
             // Day cells are rendered with an upper case first letter, which does not match the translation of
             // languages that write the week days in lower case (e.g. Latvian).
             const dayName = String(day).toLowerCase();
+            const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
-            switch (dayName) {
-                case lang('sunday').toLowerCase():
-                    return 'sunday';
-                case lang('monday').toLowerCase():
-                    return 'monday';
-                case lang('tuesday').toLowerCase():
-                    return 'tuesday';
-                case lang('wednesday').toLowerCase():
-                    return 'wednesday';
-                case lang('thursday').toLowerCase():
-                    return 'thursday';
-                case lang('friday').toLowerCase():
-                    return 'friday';
-                case lang('saturday').toLowerCase():
-                    return 'saturday';
-            }
+            return weekdays.find((weekday) => lang(weekday).toLowerCase() === dayName);
         }
     }
 
