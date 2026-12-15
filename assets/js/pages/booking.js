@@ -499,7 +499,7 @@ App.Pages.Booking = (function () {
 
                     // Initialize ALTCHA widget if present
                     if ($('#altcha-widget').length && App.Utils.Altcha) {
-                        App.Utils.Altcha.initialize('altcha-widget');
+                        void App.Utils.Altcha.initialize('altcha-widget');
                     }
                 }
             }

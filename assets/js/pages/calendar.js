@@ -34,7 +34,7 @@ App.Pages.Calendar = (function () {
             if (isFullScreen) {
                 // Exit fullscreen mode.
                 if (document.exitFullscreen) {
-                    document.exitFullscreen();
+                    void document.exitFullscreen();
                 } else if (document.msExitFullscreen) {
                     document.msExitFullscreen();
                 } else if (document.mozCancelFullScreen) {
@@ -47,7 +47,7 @@ App.Pages.Calendar = (function () {
             } else {
                 // Switch to fullscreen mode.
                 if (element.requestFullscreen) {
-                    element.requestFullscreen();
+                    void element.requestFullscreen();
                 } else if (element.msRequestFullscreen) {
                     element.msRequestFullscreen();
                 } else if (element.mozRequestFullScreen) {

@@ -639,7 +639,7 @@ class Calendar extends EA_Controller
 
             json_response([
                 'success' => true,
-                'warnings' => $warnings ?? [],
+                'warnings' => [],
             ]);
         } catch (Throwable $e) {
             json_exception($e);

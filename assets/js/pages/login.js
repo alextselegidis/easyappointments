@@ -126,7 +126,7 @@ App.Pages.Login = (function () {
      */
     function initializeAltcha() {
         if ($('#altcha-widget').length && App.Utils.Altcha) {
-            App.Utils.Altcha.initialize('altcha-widget');
+            void App.Utils.Altcha.initialize('altcha-widget');
         }
     }
 

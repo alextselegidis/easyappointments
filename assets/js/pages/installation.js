@@ -128,7 +128,7 @@ App.Pages.Installation = (function () {
                     throw new Error(lang('fields_are_required'));
                 }
 
-                if (/<[^>]*>/.test($field.val())) {
+                if (/<[^<>]*>/.test($field.val())) {
                     $field.addClass('is-invalid');
                     throw new Error('HTML tags are not allowed in name fields.');
                 }

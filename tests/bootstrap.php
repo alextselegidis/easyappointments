@@ -50,7 +50,7 @@ function abort(int $code, string $message = ''): void
 
 function &get_instance(): object
 {
-    static $instance;
+    static $instance = null;
 
     $instance ??= new class {
         public object $db;

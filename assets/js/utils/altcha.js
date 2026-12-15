@@ -227,8 +227,8 @@ App.Utils.Altcha = (function () {
                 for (let i = 0; i < 313; i += candidate) {
                     isComposite[i] = candidate;
                 }
-                hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-                k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+                hash[primeCounter] = Math.trunc((mathPow(candidate, 0.5) * maxWord) % maxWord);
+                k[primeCounter++] = Math.trunc((mathPow(candidate, 1 / 3) * maxWord) % maxWord);
             }
         }
 
@@ -239,7 +239,7 @@ App.Utils.Altcha = (function () {
             if (j >> 8) return;
             words[i >> 2] |= j << (((3 - i) % 4) * 8);
         }
-        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = Math.trunc(asciiBitLength / maxWord);
         words[words.length] = asciiBitLength;
 
         for (let j = 0; j < words.length; ) {
@@ -264,18 +264,18 @@ App.Utils.Altcha = (function () {
                             : (w[i - 16] +
                                   (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
                                   w[i - 7] +
-                                  (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                                  (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) >>>
                               0);
                 const temp2 =
                     (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
                     ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
 
-                hash = [(temp1 + temp2) | 0].concat(hash);
-                hash[4] = (hash[4] + temp1) | 0;
+                hash = [(temp1 + temp2) >>> 0].concat(hash);
+                hash[4] = (hash[4] + temp1) >>> 0;
             }
 
             for (let i = 0; i < 8; i++) {
-                hash[i] = (hash[i] + oldHash[i]) | 0;
+                hash[i] = (hash[i] + oldHash[i]) >>> 0;
             }
         }
 
@@ -325,7 +325,7 @@ App.Utils.Altcha = (function () {
      */
     function reset(containerId) {
         $('#altcha-payload').val('');
-        initialize(containerId);
+        void initialize(containerId);
     }
 
     return {

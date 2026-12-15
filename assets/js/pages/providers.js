@@ -491,7 +491,7 @@ App.Pages.Providers = (function () {
             });
 
             $checkbox.parent().append($link);
-            new bootstrap.Tooltip($link[0]);
+            bootstrap.Tooltip.getOrCreateInstance($link[0]);
         });
 
         // Display working plan
