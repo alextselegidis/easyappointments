@@ -160,6 +160,9 @@ class Admins extends EA_Controller
 
             $this->admins_model->only($admin, $this->allowed_admin_fields);
 
+            // The store endpoint may only create new records.
+            unset($admin['id']);
+
             $this->admins_model->optional($admin, $this->optional_admin_fields);
 
             $this->admins_model->only($admin['settings'], $this->allowed_admin_setting_fields);

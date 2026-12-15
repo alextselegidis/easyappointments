@@ -137,6 +137,9 @@ class Blocked_periods extends EA_Controller
 
             $this->blocked_periods_model->only($blocked_period, $this->allowed_blocked_period_fields);
 
+            // The store endpoint may only create new records.
+            unset($blocked_period['id']);
+
             $this->blocked_periods_model->optional($blocked_period, $this->optional_blocked_period_fields);
 
             $blocked_period_id = $this->blocked_periods_model->save($blocked_period);

@@ -271,6 +271,9 @@ class Customers extends EA_Controller
 
             $this->customers_model->only($customer, $this->allowed_customer_fields);
 
+            // The store endpoint may only create new records.
+            unset($customer['id']);
+
             $this->customers_model->optional($customer, $this->optional_customer_fields);
 
             $customer_id = $this->customers_model->save($customer);

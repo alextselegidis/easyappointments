@@ -159,6 +159,9 @@ class Services extends EA_Controller
 
             $this->services_model->only($service, $this->allowed_service_fields);
 
+            // The store endpoint may only create new records.
+            unset($service['id']);
+
             $this->services_model->optional($service, $this->optional_service_fields);
 
             $service_id = $this->services_model->save($service);

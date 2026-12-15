@@ -162,6 +162,9 @@ class Webhooks extends EA_Controller
 
             $this->webhooks_model->only($webhook, $this->allowed_webhook_fields);
 
+            // The store endpoint may only create new records.
+            unset($webhook['id']);
+
             $this->webhooks_model->optional($webhook, $this->optional_webhook_fields);
 
             $webhook_id = $this->webhooks_model->save($webhook);

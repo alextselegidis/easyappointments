@@ -189,6 +189,9 @@ class Providers extends EA_Controller
 
             $this->providers_model->only($provider, $this->allowed_provider_fields);
 
+            // The store endpoint may only create new records.
+            unset($provider['id']);
+
             $this->providers_model->only($provider['settings'], $this->allowed_provider_setting_fields);
 
             $this->providers_model->optional($provider, $this->optional_provider_fields);

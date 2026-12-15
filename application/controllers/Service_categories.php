@@ -132,6 +132,9 @@ class Service_categories extends EA_Controller
 
             $this->service_categories_model->only($service_category, $this->allowed_service_category_fields);
 
+            // The store endpoint may only create new records.
+            unset($service_category['id']);
+
             $this->service_categories_model->optional($service_category, $this->optional_service_category_fields);
 
             $service_category_id = $this->service_categories_model->save($service_category);

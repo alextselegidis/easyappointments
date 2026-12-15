@@ -174,6 +174,9 @@ class Secretaries extends EA_Controller
 
             $this->secretaries_model->only($secretary, $this->allowed_secretary_fields);
 
+            // The store endpoint may only create new records.
+            unset($secretary['id']);
+
             $this->secretaries_model->optional($secretary, $this->optional_secretary_fields);
 
             $this->secretaries_model->only($secretary['settings'], $this->allowed_secretary_setting_fields);

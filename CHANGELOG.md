@@ -7,6 +7,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Fixed
 
+- Users who may add but not edit customers, services, categories, blocked periods, users or webhooks can no longer edit existing records through the create action
 - Booking with the email address of an existing customer no longer gives the visitor the manage link of the new appointment, so they cannot view or delete that customer's stored details; the link is still emailed to the customer
 - SMTP debug output is now written to the log files instead of being shown to visitors when SMTP debugging is enabled
 - The Italian calendar and date names are now translated
