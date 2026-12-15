@@ -104,7 +104,7 @@ function generate_salt(): string
 {
     $max_length = 100;
 
-    $salt = hash('sha256', uniqid(rand(), true));
+    $salt = hash('sha256', random_bytes(32));
 
     return substr($salt, 0, $max_length);
 }

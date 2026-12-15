@@ -12,9 +12,9 @@ RUN apt-get update \
     && docker-php-ext-enable xdebug \
     && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
     && curl -sLS https://deb.nodesource.com/setup_22.x | bash - \
-    && apt-get install -y nodejs \
+    && apt-get install -y --no-install-recommends nodejs \
     && npm install -g npm \
-    && apt-get install -q -y ssmtp mailutils \
+    && apt-get install -q -y --no-install-recommends ssmtp mailutils \
     && echo "hostname=localhost.localdomain" > /etc/ssmtp/ssmtp.conf \
     && echo "root=root@example.org" >> /etc/ssmtp/ssmtp.conf \
     && echo "mailhub=mailpit:1025" >> /etc/ssmtp/ssmtp.conf \

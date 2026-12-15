@@ -268,7 +268,7 @@ class Booking extends EA_Controller
             }
             $customer = $this->customers_model->find($appointment['id_users_customer']);
             $this->customers_model->only($customer, $this->allowed_customer_fields);
-            $customer_token = md5(uniqid(mt_rand(), true));
+            $customer_token = bin2hex(random_bytes(16));
 
             // Cache the token for 10 minutes.
             $this->cache->save('customer-token-' . $customer_token, $appointment['id_users_customer'], 600);
