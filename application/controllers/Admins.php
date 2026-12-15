@@ -147,38 +147,7 @@ class Admins extends EA_Controller
      */
     public function store(): void
     {
-        try {
-            method('post');
-
-            if (cannot('add', PRIV_USERS)) {
-                abort(403, 'Forbidden');
-            }
-
-            check('admin', 'array');
-
-            $admin = request('admin');
-
-            $this->admins_model->only($admin, $this->allowed_admin_fields);
-
-            $this->admins_model->optional($admin, $this->optional_admin_fields);
-
-            $this->admins_model->only($admin['settings'], $this->allowed_admin_setting_fields);
-
-            $this->admins_model->optional($admin['settings'], $this->optional_admin_setting_fields);
-
-            $admin_id = $this->admins_model->save($admin);
-
-            $admin = $this->admins_model->find($admin_id);
-
-            $this->webhooks_client->trigger(WEBHOOK_ADMIN_SAVE, $admin);
-
-            json_response([
-                'success' => true,
-                'id' => $admin_id,
-            ]);
-        } catch (Throwable $e) {
-            json_exception($e);
-        }
+        $this->save_admin('add');
     }
 
     /**
@@ -193,14 +162,7 @@ class Admins extends EA_Controller
                 abort(403, 'Forbidden');
             }
 
-            check('admin_id', 'numeric');
-
-            $admin_id = request('admin_id');
-
-            // Validate admin_id is a positive integer
-            if (empty($admin_id) || !filter_var($admin_id, FILTER_VALIDATE_INT) || $admin_id <= 0) {
-                throw new InvalidArgumentException('Invalid admin ID provided.');
-            }
+            $admin_id = $this->get_validated_admin_id();
 
             $admin = $this->admins_model->find($admin_id);
 
@@ -215,38 +177,7 @@ class Admins extends EA_Controller
      */
     public function update(): void
     {
-        try {
-            method('post');
-
-            if (cannot('edit', PRIV_USERS)) {
-                abort(403, 'Forbidden');
-            }
-
-            check('admin', 'array');
-
-            $admin = request('admin');
-
-            $this->admins_model->only($admin, $this->allowed_admin_fields);
-
-            $this->admins_model->optional($admin, $this->optional_admin_fields);
-
-            $this->admins_model->only($admin['settings'], $this->allowed_admin_setting_fields);
-
-            $this->admins_model->optional($admin['settings'], $this->optional_admin_setting_fields);
-
-            $admin_id = $this->admins_model->save($admin);
-
-            $admin = $this->admins_model->find($admin_id);
-
-            $this->webhooks_client->trigger(WEBHOOK_ADMIN_SAVE, $admin);
-
-            json_response([
-                'success' => true,
-                'id' => $admin_id,
-            ]);
-        } catch (Throwable $e) {
-            json_exception($e);
-        }
+        $this->save_admin('edit');
     }
 
     /**
@@ -261,17 +192,10 @@ class Admins extends EA_Controller
                 abort(403, 'Forbidden');
             }
 
-            check('admin_id', 'numeric');
-
-            $admin_id = request('admin_id');
-
-            // Validate admin_id is a positive integer
-            if (empty($admin_id) || !filter_var($admin_id, FILTER_VALIDATE_INT) || $admin_id <= 0) {
-                throw new InvalidArgumentException('Invalid admin ID provided.');
-            }
+            $admin_id = $this->get_validated_admin_id();
 
             // Prevent self-deletion
-            if ((int) $admin_id === (int) session('user_id')) {
+            if ($admin_id === (int) session('user_id')) {
                 throw new RuntimeException('You cannot delete your own account.');
             }
 
@@ -287,5 +211,60 @@ class Admins extends EA_Controller
         } catch (Throwable $e) {
             json_exception($e);
         }
+    }
+
+    /**
+     * Validate and save an admin record for store or update operations.
+     */
+    private function save_admin(string $permission): void
+    {
+        try {
+            method('post');
+
+            if (cannot($permission, PRIV_USERS)) {
+                abort(403, 'Forbidden');
+            }
+
+            check('admin', 'array');
+
+            $admin = request('admin');
+
+            $this->admins_model->only($admin, $this->allowed_admin_fields);
+
+            $this->admins_model->optional($admin, $this->optional_admin_fields);
+
+            $this->admins_model->only($admin['settings'], $this->allowed_admin_setting_fields);
+
+            $this->admins_model->optional($admin['settings'], $this->optional_admin_setting_fields);
+
+            $admin_id = $this->admins_model->save($admin);
+
+            $admin = $this->admins_model->find($admin_id);
+
+            $this->webhooks_client->trigger(WEBHOOK_ADMIN_SAVE, $admin);
+
+            json_response([
+                'success' => true,
+                'id' => $admin_id,
+            ]);
+        } catch (Throwable $e) {
+            json_exception($e);
+        }
+    }
+
+    /**
+     * Read and validate the admin_id request parameter as a positive integer.
+     */
+    private function get_validated_admin_id(): int
+    {
+        check('admin_id', 'numeric');
+
+        $admin_id = request('admin_id');
+
+        if (empty($admin_id) || !filter_var($admin_id, FILTER_VALIDATE_INT) || (int) $admin_id <= 0) {
+            throw new InvalidArgumentException('Invalid admin ID provided.');
+        }
+
+        return (int) $admin_id;
     }
 }

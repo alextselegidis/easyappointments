@@ -146,34 +146,7 @@ class Services extends EA_Controller
      */
     public function store(): void
     {
-        try {
-            method('post');
-
-            if (cannot('add', PRIV_SERVICES)) {
-                abort(403, 'Forbidden');
-            }
-
-            check('service', 'array');
-
-            $service = request('service');
-
-            $this->services_model->only($service, $this->allowed_service_fields);
-
-            $this->services_model->optional($service, $this->optional_service_fields);
-
-            $service_id = $this->services_model->save($service);
-
-            $service = $this->services_model->find($service_id);
-
-            $this->webhooks_client->trigger(WEBHOOK_SERVICE_SAVE, $service);
-
-            json_response([
-                'success' => true,
-                'id' => $service_id,
-            ]);
-        } catch (Throwable $e) {
-            json_exception($e);
-        }
+        $this->save_service('add');
     }
 
     /**
@@ -188,14 +161,7 @@ class Services extends EA_Controller
                 abort(403, 'Forbidden');
             }
 
-            check('service_id', 'numeric');
-
-            $service_id = request('service_id');
-
-            // Validate service_id is a positive integer
-            if (empty($service_id) || !filter_var($service_id, FILTER_VALIDATE_INT) || $service_id <= 0) {
-                throw new InvalidArgumentException('Invalid service ID provided.');
-            }
+            $service_id = $this->get_validated_service_id();
 
             $service = $this->services_model->find($service_id);
 
@@ -210,10 +176,46 @@ class Services extends EA_Controller
      */
     public function update(): void
     {
+        $this->save_service('edit');
+    }
+
+    /**
+     * Remove a service.
+     */
+    public function destroy(): void
+    {
         try {
             method('post');
 
-            if (cannot('edit', PRIV_SERVICES)) {
+            if (cannot('delete', PRIV_SERVICES)) {
+                abort(403, 'Forbidden');
+            }
+
+            $service_id = $this->get_validated_service_id();
+
+            $service = $this->services_model->find($service_id);
+
+            $this->services_model->delete($service_id);
+
+            $this->webhooks_client->trigger(WEBHOOK_SERVICE_DELETE, $service);
+
+            json_response([
+                'success' => true,
+            ]);
+        } catch (Throwable $e) {
+            json_exception($e);
+        }
+    }
+
+    /**
+     * Validate and save a service record for store or update operations.
+     */
+    private function save_service(string $permission): void
+    {
+        try {
+            method('post');
+
+            if (cannot($permission, PRIV_SERVICES)) {
                 abort(403, 'Forbidden');
             }
 
@@ -241,37 +243,18 @@ class Services extends EA_Controller
     }
 
     /**
-     * Remove a service.
+     * Read and validate the service_id request parameter as a positive integer.
      */
-    public function destroy(): void
+    private function get_validated_service_id(): int
     {
-        try {
-            method('post');
+        check('service_id', 'numeric');
 
-            if (cannot('delete', PRIV_SERVICES)) {
-                abort(403, 'Forbidden');
-            }
+        $service_id = request('service_id');
 
-            check('service_id', 'numeric');
-
-            $service_id = request('service_id');
-
-            // Validate service_id is a positive integer
-            if (empty($service_id) || !filter_var($service_id, FILTER_VALIDATE_INT) || $service_id <= 0) {
-                throw new InvalidArgumentException('Invalid service ID provided.');
-            }
-
-            $service = $this->services_model->find($service_id);
-
-            $this->services_model->delete($service_id);
-
-            $this->webhooks_client->trigger(WEBHOOK_SERVICE_DELETE, $service);
-
-            json_response([
-                'success' => true,
-            ]);
-        } catch (Throwable $e) {
-            json_exception($e);
+        if (empty($service_id) || !filter_var($service_id, FILTER_VALIDATE_INT) || (int) $service_id <= 0) {
+            throw new InvalidArgumentException('Invalid service ID provided.');
         }
+
+        return (int) $service_id;
     }
 }
