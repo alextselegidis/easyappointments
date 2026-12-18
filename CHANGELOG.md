@@ -5,6 +5,10 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ## [Unreleased]
 
+### Added
+
+- The attendants number of a service can now be set differently for each provider on the services page and through the providerAttendantsNumbers field of the services API (#371)
+
 ### Fixed
 
 - The reschedule page of the booking form no longer exposes the contact details, notes and other internal data of the provider, or the internal fields of the appointment, to anyone holding the appointment link
