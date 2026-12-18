@@ -266,6 +266,10 @@ class Booking extends EA_Controller
 
                 return;
             }
+            // Only expose the required provider and appointment data.
+            $this->providers_model->only($provider, $this->allowed_provider_fields);
+            $this->appointments_model->only($appointment, [...$this->allowed_appointment_fields, 'hash']);
+
             $customer = $this->customers_model->find($appointment['id_users_customer']);
             $this->customers_model->only($customer, $this->allowed_customer_fields);
             $customer_token = md5(uniqid(mt_rand(), true));
@@ -291,7 +295,7 @@ class Booking extends EA_Controller
             'display_any_provider' => setting('display_any_provider'),
             'future_booking_limit' => setting('future_booking_limit'),
             'appointment_data' => $appointment,
-            'provider_data' => $provider ? filter_sensitive_user_data($provider) : null,
+            'provider_data' => $provider,
             'customer_data' => $customer,
             'customer_token' => $customer_token,
             'default_language' => setting('default_language'),
@@ -342,7 +346,7 @@ class Booking extends EA_Controller
             'grouped_timezones' => $grouped_timezones,
             'manage_mode' => $manage_mode,
             'appointment_data' => $appointment,
-            'provider_data' => $provider ? filter_sensitive_user_data($provider) : null,
+            'provider_data' => $provider,
             'customer_data' => $customer,
         ]);
 
