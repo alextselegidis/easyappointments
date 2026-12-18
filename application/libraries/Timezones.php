@@ -41,6 +41,31 @@ class Timezones
     protected ?array $flat_timezones = null;
 
     /**
+     * Deprecated identifiers and the current identifiers they were renamed to.
+     *
+     * Newer system tzdata packages (e.g. Debian/Ubuntu "tzdata-legacy" split) no longer ship these names, so PHP does
+     * not list them anymore, but existing records may still reference them.
+     *
+     * @var array
+     */
+    protected const DEPRECATED_IDENTIFIERS = [
+        'Asia/Calcutta' => 'Asia/Kolkata',
+        'Asia/Katmandu' => 'Asia/Kathmandu',
+        'Asia/Rangoon' => 'Asia/Yangon',
+        'Asia/Saigon' => 'Asia/Ho_Chi_Minh',
+        'Asia/Dacca' => 'Asia/Dhaka',
+        'Asia/Thimbu' => 'Asia/Thimphu',
+        'Asia/Ulan_Bator' => 'Asia/Ulaanbaatar',
+        'Asia/Macao' => 'Asia/Macau',
+        'Asia/Istanbul' => 'Europe/Istanbul',
+        'Europe/Kiev' => 'Europe/Kyiv',
+        'America/Buenos_Aires' => 'America/Argentina/Buenos_Aires',
+        'America/Indianapolis' => 'America/Indiana/Indianapolis',
+        'Atlantic/Faeroe' => 'Atlantic/Faroe',
+        'Pacific/Samoa' => 'Pacific/Pago_Pago',
+    ];
+
+    /**
      * Timezones constructor.
      */
     public function __construct()
@@ -109,7 +134,17 @@ class Timezones
     {
         $location = str_contains($identifier, '/') ? explode('/', $identifier, 2)[1] : $identifier;
 
-        $offset = (new DateTimeZone($identifier))->getOffset($moment);
+        try {
+            $zone = new DateTimeZone($identifier);
+        } catch (Exception $e) {
+            if (!isset(self::DEPRECATED_IDENTIFIERS[$identifier])) {
+                throw $e;
+            }
+
+            $zone = new DateTimeZone(self::DEPRECATED_IDENTIFIERS[$identifier]);
+        }
+
+        $offset = $zone->getOffset($moment);
 
         return sprintf(
             '%s (%s%02d:%02d)',
@@ -197,6 +232,18 @@ class Timezones
                     $flat_timezones[$identifier] = $this->generate_timezone_label($identifier, $now);
                 } catch (Throwable) {
                     // The list also contains entries that are no timezones at all (e.g. "leapseconds").
+                }
+            }
+
+            foreach (array_keys(self::DEPRECATED_IDENTIFIERS) as $identifier) {
+                if (isset($flat_timezones[$identifier])) {
+                    continue;
+                }
+
+                try {
+                    $flat_timezones[$identifier] = $this->generate_timezone_label($identifier, $now);
+                } catch (Throwable) {
+                    // Neither the deprecated nor the current identifier is known to this system.
                 }
             }
 
