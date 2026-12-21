@@ -102,6 +102,16 @@ class Google_calendar_settings extends EA_Controller
             $google_calendar_settings = request('google_calendar_settings', []);
 
             foreach ($google_calendar_settings as $google_calendar_setting) {
+                if (!in_array($google_calendar_setting['name'] ?? null, [
+                    'google_sync_feature',
+                    'google_client_id',
+                    'google_client_secret',
+                    'google_meet_link_generation',
+                    'display_add_to_google_calendar',
+                ], true)) {
+                    continue;
+                }
+
                 setting([
                     $google_calendar_setting['name'] => $google_calendar_setting['value'],
                 ]);

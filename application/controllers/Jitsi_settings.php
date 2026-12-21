@@ -86,6 +86,10 @@ class Jitsi_settings extends EA_Controller
             $jitsi_settings = request('jitsi_settings', []);
 
             foreach ($jitsi_settings as $jitsi_setting) {
+                if (!in_array($jitsi_setting['name'] ?? null, ['jitsi_enabled'], true)) {
+                    continue;
+                }
+
                 setting([
                     $jitsi_setting['name'] => $jitsi_setting['value'],
                 ]);
