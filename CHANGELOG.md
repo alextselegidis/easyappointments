@@ -7,6 +7,7 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ### Fixed
 
+- Moving a synced appointment to another provider on the booking page or through the API now removes the old calendar event and creates one for the new provider, instead of the appointment being deleted by the next synchronization
 - The ALTCHA, CalDAV, Google Calendar and Jitsi settings pages now only save their own settings and require a POST request, so a link opened by a logged-in administrator can no longer change other system settings
 - The reschedule page of the booking form no longer exposes the contact details, notes and other internal data of the provider, or the internal fields of the appointment, to anyone holding the appointment link
 - Users who may add but not edit customers, services, categories, blocked periods, users or webhooks can no longer edit existing records through the create action
