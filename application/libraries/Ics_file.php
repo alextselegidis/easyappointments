@@ -54,14 +54,24 @@ class Ics_file
      * @param array $service Service data.
      * @param array $provider Provider data.
      * @param array $customer Customer data.
+     * @param string $method iTIP method: REQUEST (customer, RSVP expected) or PUBLISH (provider, admins and
+     * secretaries; an "add to calendar" event without RSVP, as the provider is the organizer).
      *
      * @return string Returns the contents of the ICS file.
      *
      * @throws CalendarEventException
      * @throws Exception
      */
-    public function get_stream(array $appointment, array $service, array $provider, array $customer): string
+    public function get_stream(
+        array $appointment,
+        array $service,
+        array $provider,
+        array $customer,
+        string $method = 'REQUEST',
+    ): string
     {
+        $is_publish = strtoupper($method) === 'PUBLISH';
+
         $appointment_timezone = new DateTimeZone($provider['timezone']);
 
         $appointment_start = new DateTime($appointment['start_datetime'], $appointment_timezone);
@@ -132,8 +142,8 @@ class Ics_file
         $attendee
             ->setCalendarUserType('INDIVIDUAL')
             ->setRole('REQ-PARTICIPANT')
-            ->setParticipationStatus('NEEDS-ACTION')
-            ->setRsvp('TRUE');
+            ->setParticipationStatus($is_publish ? 'ACCEPTED' : 'NEEDS-ACTION')
+            ->setRsvp($is_publish ? 'FALSE' : 'TRUE');
         $event->addAttendee($attendee);
 
         $alarm = new CalendarAlarm();
@@ -180,8 +190,7 @@ class Ics_file
 
         $calendar
             ->setProdId('-//EasyAppointments//Open Source Web Scheduler//EN')
-            ->setMethod('REQUEST')
-            ->setTimezone(new DateTimeZone($provider['timezone']))
+            ->setMethod($is_publish ? 'PUBLISH' : 'REQUEST')
             ->addEvent($event);
 
         // Setup exporter.
@@ -189,7 +198,7 @@ class Ics_file
         $calendarExport->setDateTimeFormat('utc');
         $calendarExport->addCalendar($calendar);
 
-        return $calendarExport->getStream();
+        return $this->strip_vtimezone($calendarExport->getStream());
     }
 
     /**
@@ -231,7 +240,6 @@ class Ics_file
         $calendar
             ->setProdId('-//EasyAppointments//Open Source Web Scheduler//EN')
             ->setMethod('REQUEST')
-            ->setTimezone(new DateTimeZone($provider['timezone']))
             ->addEvent($event);
 
         // Setup exporter.
@@ -239,7 +247,18 @@ class Ics_file
         $calendarExport->setDateTimeFormat('utc');
         $calendarExport->addCalendar($calendar);
 
-        return $calendarExport->getStream();
+        return $this->strip_vtimezone($calendarExport->getStream());
+    }
+
+    /**
+     * Remove the VTIMEZONE component from an ICS stream.
+     *
+     * The exporter always emits a VTIMEZONE with hardcoded US DST rules (also for non-US zones), while all event times
+     * are exported in UTC and therefore do not reference any TZID.
+     */
+    protected function strip_vtimezone(string $stream): string
+    {
+        return preg_replace('/BEGIN:VTIMEZONE\r?\n.*?END:VTIMEZONE\r?\n/s', '', $stream) ?? $stream;
     }
 
     public function generate_uid(int $db_record_id): string

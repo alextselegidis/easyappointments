@@ -71,6 +71,15 @@ class Notifications
 
             $ics_stream = $this->CI->ics_file->get_stream($appointment, $service, $provider, $customer);
 
+            // Provider, admins and secretaries get a PUBLISH stream (no RSVP): the provider is the organizer.
+            $publish_ics_stream = $this->CI->ics_file->get_stream(
+                $appointment,
+                $service,
+                $provider,
+                $customer,
+                'PUBLISH',
+            );
+
             // Notify customer.
             $send_customer =
                 !empty($customer['email']) && filter_var(setting('customer_notifications'), FILTER_VALIDATE_BOOLEAN);
@@ -123,8 +132,9 @@ class Notifications
                         $message,
                         $provider_link,
                         $provider['email'],
-                        $ics_stream,
+                        $publish_ics_stream,
                         $provider['timezone'],
+                        'PUBLISH',
                     );
                 } catch (Throwable $e) {
                     $this->log_exception($e, 'appointment-saved to provider', $appointment['id'] ?? null);
@@ -155,8 +165,9 @@ class Notifications
                         $message,
                         $provider_link,
                         $admin['email'],
-                        $ics_stream,
+                        $publish_ics_stream,
                         $admin['timezone'],
+                        'PUBLISH',
                     );
                 } catch (Throwable $e) {
                     $this->log_exception($e, 'appointment-saved to admin', $appointment['id'] ?? null);
@@ -191,8 +202,9 @@ class Notifications
                         $message,
                         $provider_link,
                         $secretary['email'],
-                        $ics_stream,
+                        $publish_ics_stream,
                         $secretary['timezone'],
+                        'PUBLISH',
                     );
                 } catch (Throwable $e) {
                     $this->log_exception($e, 'appointment-saved to secretary', $appointment['id'] ?? null);

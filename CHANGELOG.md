@@ -37,6 +37,8 @@ developers to maintain and readjust their custom modifications on the main proje
 - CalDAV sync can now be enabled for SOGo calendars, such as the ones of Mailcow, which were rejected with "The provided URL is not a CalDAV calendar" (#2004)
 - The "customer_save" webhook now also fires when a customer is created or updated through the booking page or the calendar, not only through the customers page (#2003)
 - Booking with "Any Provider" now shows and books the correct time when the providers of the service are in different time zones, instead of converting every hour with the time zone of the first provider (#1989)
+- Providers, admins and secretaries no longer receive a calendar invite they cannot accept, and customer invitations are now recognised as proper scheduling requests by calendar apps without a wrong time zone definition
+- Timezone labels for older timezone names such as Asia/Calcutta are shown again on servers whose timezone database no longer includes them
 
 ## [1.6.1] - 2026-10-12
 
