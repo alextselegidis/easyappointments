@@ -5,6 +5,10 @@ developers to maintain and readjust their custom modifications on the main proje
 
 ## [Unreleased]
 
+### Added
+
+- The attendants number of a service can now be set differently for each provider on the services page and through the providerAttendantsNumbers field of the services API (#371)
+
 ### Fixed
 
 - The ALTCHA, CalDAV, Google Calendar and Jitsi settings pages now only save their own settings and require a POST request, so a link opened by a logged-in administrator can no longer change other system settings
