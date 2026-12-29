@@ -24,6 +24,8 @@ $GLOBALS['ea_test_session'] = [];
 $GLOBALS['ea_test_records'] = [];
 $GLOBALS['ea_test_secretary_providers'] = [];
 $GLOBALS['ea_test_settings'] = [];
+$GLOBALS['ea_test_users_table_exists'] = false;
+$GLOBALS['ea_test_users_count'] = 0;
 
 function session(?string $key = null, $default = null)
 {
@@ -62,7 +64,17 @@ function &get_instance(): object
             $this->db = new class {
                 private int $id = 0;
 
-                public function get_where(string $table, array $where): object
+                public function table_exists(string $table): bool
+            {
+                return $table === 'users' && ($GLOBALS['ea_test_users_table_exists'] ?? false);
+            }
+
+            public function count_all(string $table): int
+            {
+                return $table === 'users' ? (int) ($GLOBALS['ea_test_users_count'] ?? 0) : 0;
+            }
+
+            public function get_where(string $table, array $where): object
                 {
                     $this->id = (int) $where['id'];
 
@@ -95,3 +107,4 @@ function &get_instance(): object
 }
 
 require_once APPPATH . 'helpers/permission_helper.php';
+require_once APPPATH . 'helpers/installation_helper.php';
