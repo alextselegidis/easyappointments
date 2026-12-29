@@ -24,6 +24,8 @@ $GLOBALS['ea_test_session'] = [];
 $GLOBALS['ea_test_records'] = [];
 $GLOBALS['ea_test_secretary_providers'] = [];
 $GLOBALS['ea_test_settings'] = [];
+$GLOBALS['ea_test_users_table_exists'] = false;
+$GLOBALS['ea_test_users_count'] = 0;
 
 function session(?string $key = null, $default = null)
 {
@@ -95,3 +97,4 @@ function &get_instance(): object
 }
 
 require_once APPPATH . 'helpers/permission_helper.php';
+require_once APPPATH . 'helpers/installation_helper.php';
