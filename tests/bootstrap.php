@@ -64,7 +64,17 @@ function &get_instance(): object
             $this->db = new class {
                 private int $id = 0;
 
-                public function get_where(string $table, array $where): object
+                public function table_exists(string $table): bool
+            {
+                return $table === 'users' && ($GLOBALS['ea_test_users_table_exists'] ?? false);
+            }
+
+            public function count_all(string $table): int
+            {
+                return $table === 'users' ? (int) ($GLOBALS['ea_test_users_count'] ?? 0) : 0;
+            }
+
+            public function get_where(string $table, array $where): object
                 {
                     $this->id = (int) $where['id'];
 
