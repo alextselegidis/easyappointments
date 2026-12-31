@@ -36,14 +36,14 @@
  * @filesource
  */
 defined('BASEPATH') or exit('No direct script access allowed');
-$lang['ut_test_name'] = 'Nome do Teste';
-$lang['ut_test_datatype'] = 'Tipo de Dado do Teste';
-$lang['ut_res_datatype'] = 'Tipo de Dado Esperado';
+$lang['ut_test_name'] = 'Nome do teste';
+$lang['ut_test_datatype'] = 'Tipo de dados do teste';
+$lang['ut_res_datatype'] = 'Tipo de dados esperado';
 $lang['ut_result'] = 'Resultado';
-$lang['ut_undefined'] = 'Nome do Teste Não Definido';
-$lang['ut_file'] = 'Nome do Arquivo';
-$lang['ut_line'] = 'Número da Linha';
-$lang['ut_passed'] = 'Passou';
+$lang['ut_undefined'] = 'Nome do teste não definido';
+$lang['ut_file'] = 'Nome do ficheiro';
+$lang['ut_line'] = 'Número da linha';
+$lang['ut_passed'] = 'Aprovado';
 $lang['ut_failed'] = 'Falhou';
 $lang['ut_boolean'] = 'Booleano';
 $lang['ut_integer'] = 'Inteiro';
