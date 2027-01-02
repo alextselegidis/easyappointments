@@ -37,15 +37,15 @@
  */
 defined('BASEPATH') or exit('Direktaccess till skriptet är inte tillåtet');
 
-$lang['ftp_no_connection'] = 'Det gick inte att hitta ett giltigt anslutnings-ID. Se till att du är ansluten innan du utför några filrutiner.';
-$lang['ftp_unable_to_connect'] = 'Det går inte att ansluta till din FTP-server med det angivna värdnamnet.';
-$lang['ftp_unable_to_login'] = 'Det gick inte att logga in på FTP-servern. Kontrollera användarnamn och lösenord.';
-$lang['ftp_unable_to_mkdir'] = 'Det går inte att skapa angiven katalog.';
-$lang['ftp_unable_to_changedir'] = 'Det går inte att ändra kataloger.';
+$lang['ftp_no_connection'] = 'Det gick inte att hitta ett giltigt anslutnings-ID. Se till att du är ansluten innan du utför några filåtgärder.';
+$lang['ftp_unable_to_connect'] = 'Det gick inte att ansluta till din FTP-server med det angivna värdnamnet.';
+$lang['ftp_unable_to_login'] = 'Det gick inte att logga in på din FTP-server. Kontrollera användarnamn och lösenord.';
+$lang['ftp_unable_to_mkdir'] = 'Det gick inte att skapa den katalog du har angett.';
+$lang['ftp_unable_to_changedir'] = 'Det gick inte att byta katalog.';
 $lang['ftp_unable_to_chmod'] = 'Det gick inte att ställa in filbehörigheter. Kontrollera sökvägen.';
 $lang['ftp_unable_to_upload'] = 'Det gick inte att ladda upp den angivna filen. Kontrollera sökvägen.';
 $lang['ftp_unable_to_download'] = 'Det gick inte att ladda ner den angivna filen. Kontrollera sökvägen.';
 $lang['ftp_no_source_file'] = 'Det gick inte att hitta källfilen. Kontrollera sökvägen.';
 $lang['ftp_unable_to_rename'] = 'Det gick inte att byta namn på filen.';
 $lang['ftp_unable_to_delete'] = 'Det gick inte att ta bort filen.';
-$lang['ftp_unable_to_move'] = 'Det går inte att flytta filen. Se till att målkatalogen finns.';
+$lang['ftp_unable_to_move'] = 'Det gick inte att flytta filen. Se till att målkatalogen finns.';

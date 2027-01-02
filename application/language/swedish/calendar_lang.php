@@ -38,7 +38,7 @@
 defined('BASEPATH') or exit('Direktaccess till skriptet är inte tillåtet');
 
 $lang['cal_su'] = 'Sö';
-$lang['cal_mo'] = 'Mo';
+$lang['cal_mo'] = 'Må';
 $lang['cal_tu'] = 'Ti';
 $lang['cal_we'] = 'On';
 $lang['cal_th'] = 'To';

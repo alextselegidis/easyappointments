@@ -37,19 +37,19 @@
  */
 defined('BASEPATH') or exit('Direktaccess till skriptet är inte tillåtet');
 
-$lang['ut_test_name'] = 'Test-namn';
-$lang['ut_test_datatype'] = 'Test-datatyp';
+$lang['ut_test_name'] = 'Testnamn';
+$lang['ut_test_datatype'] = 'Testdatatyp';
 $lang['ut_res_datatype'] = 'Förväntad datatyp';
 $lang['ut_result'] = 'Resultat';
-$lang['ut_undefined'] = 'Odefinerat test-namn';
+$lang['ut_undefined'] = 'Odefinierat testnamn';
 $lang['ut_file'] = 'Filnamn';
 $lang['ut_line'] = 'Radnummer';
-$lang['ut_passed'] = 'Ok';
-$lang['ut_failed'] = 'Fel';
-$lang['ut_boolean'] = 'Booleskt';
+$lang['ut_passed'] = 'Godkänd';
+$lang['ut_failed'] = 'Underkänd';
+$lang['ut_boolean'] = 'Boolesk';
 $lang['ut_integer'] = 'Heltal';
-$lang['ut_float'] = 'Decimaltal';
-$lang['ut_double'] = 'Decimaltal'; // can be the same as float
+$lang['ut_float'] = 'Flyttal';
+$lang['ut_double'] = 'Flyttal'; // can be the same as float
 $lang['ut_string'] = 'Sträng';
 $lang['ut_array'] = 'Array';
 $lang['ut_object'] = 'Objekt';
