@@ -597,6 +597,12 @@ class Booking extends EA_Controller
 
             $this->appointments_model->only($appointment, $this->allowed_appointment_fields);
 
+            // The requester already knows the hash of an appointment they edit, so it is replaced when the appointment
+            // moves to an existing customer, otherwise their old manage link would open that customer's profile.
+            if (!$is_customer_saved) {
+                $appointment['hash'] = random_string('alnum', 12);
+            }
+
             $appointment_id = $this->appointments_model->save($appointment);
 
             $this->db->query('SELECT RELEASE_LOCK(?)', ['ea_booking']);
